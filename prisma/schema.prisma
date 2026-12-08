@@ -51,6 +51,7 @@ model User {
   mcpTokens       McpToken[]
   identities      UserIdentity[]
   delegatedRounds Round[]       @relation("RoundCouponDelegate")
+  couponPayouts   CouponPayout[]
 
   @@map("users")
 }
@@ -75,6 +76,10 @@ model Season {
   /// Partial unique index in supabase/migrations/ enforces at most one active season.
   isActive  Boolean  @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at")
+  fineLpl        Decimal @default(0) @map("fine_lpl") @db.Decimal(10, 2)
+  fineRoundFedt  Decimal @default(0) @map("fine_round_fedt") @db.Decimal(10, 2)
+  fineTotalFedt  Decimal @default(0) @map("fine_total_fedt") @db.Decimal(10, 2)
+  finePlacement  Decimal @default(0) @map("fine_placement") @db.Decimal(10, 2)
   rounds    Round[]
 
   @@map("seasons")
@@ -94,6 +99,7 @@ model Round {
   predictions        Prediction[]
   groupCoupon        GroupCoupon?
   couponDelegate     User?        @relation("RoundCouponDelegate", fields: [couponDelegateId], references: [id], onDelete: SetNull)
+  couponPayouts      CouponPayout[]
 
   @@unique([seasonId, roundNumber])
   @@index([couponDelegateId])
@@ -156,6 +162,7 @@ model GroupCoupon {
   submittedPayload     String?           @map("submitted_payload")
   submissionHttpStatus Int?              @map("submission_http_status")
   submissionResponse   String?           @map("submission_response")
+  payout               Decimal?          @db.Decimal(10, 2)
 
   round       Round              @relation(fields: [roundId], references: [id], onDelete: Cascade)
   createdBy   User               @relation("GroupCouponCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
@@ -164,6 +171,21 @@ model GroupCoupon {
 
   @@index([submittedById])
   @@map("group_coupons")
+}
+
+model CouponPayout {
+  id        String   @id @default(uuid()) @db.Uuid
+  roundId   String   @map("round_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  amount    Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  round     Round    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roundId, userId])
+  @@index([userId])
+  @@map("coupon_payouts")
 }
 
 model GroupCouponMatch {
