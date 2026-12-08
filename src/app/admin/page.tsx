@@ -137,12 +137,20 @@ export default function AdminPage() {
                   {season.isActive && <span className="text-brand ml-2">Aktiv</span>}
                 </p>
               </div>
-              <Link
-                href={`/admin/rounds?seasonId=${season.id}`}
-                className="btn-secondary text-sm"
-              >
-                Administrér runder
-              </Link>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Link
+                  href={`/admin/seasons/${season.id}/accounting`}
+                  className="btn-secondary text-sm"
+                >
+                  Regnskab
+                </Link>
+                <Link
+                  href={`/admin/rounds?seasonId=${season.id}`}
+                  className="btn-secondary text-sm"
+                >
+                  Administrér runder
+                </Link>
+              </div>
             </div>
 
             {/* Rounds summary */}

@@ -159,6 +159,23 @@ export async function mergeUsers(input: {
           data: { submittedById: input.targetUserId },
         });
 
+        // Payouts are unique per (round_id, user_id). On a conflict keep the target's
+        // row and drop the source's, mirroring how carried predictions are resolved.
+        const targetPayoutRounds = await tx.couponPayout.findMany({
+          where: { userId: input.targetUserId },
+          select: { roundId: true },
+        });
+        await tx.couponPayout.deleteMany({
+          where: {
+            userId: input.sourceUserId,
+            roundId: { in: targetPayoutRounds.map((r) => r.roundId) },
+          },
+        });
+        await tx.couponPayout.updateMany({
+          where: { userId: input.sourceUserId },
+          data: { userId: input.targetUserId },
+        });
+
         await tx.userIdentity.updateMany({
           where: { userId: input.sourceUserId },
           data: { userId: input.targetUserId },
